@@ -48,6 +48,7 @@ jest.unstable_mockModule('tronweb', () => {
 
 const { default: WalletManagerTronGasfree, DisposalError, InvalidSignerError, MaximumFeeExceededError, NoSuchElementError, ProviderRequiredError, ValueError } = await import('../index.js')
 const { SeedSignerTron, PrivateKeySignerTron } = await import('../src/signers/index.js')
+const { TronWeb: TronWebMock } = await import('tronweb')
 
 const UNSUPPORTED_DERIVATION_ERROR = new InvalidSignerError('The signer does not support account derivation.')
 
@@ -144,11 +145,18 @@ describe('WalletManagerTronGasfree', () => {
         .toThrow(expect.objectContaining({ constructor: ValueError, message: 'The seed phrase is invalid.' }))
     })
 
+    test('should throw if the provider option is an empty list', () => {
+      expect(() => new WalletManagerTronGasfree(SEED_PHRASE, { ...CONFIG, provider: [] }))
+        .toThrow(expect.objectContaining({ constructor: ValueError, message: "The 'provider' option cannot be set to an empty list." }))
+    })
+
     test('should dispose the seed signer it built if the provider is rejected', () => {
       const disposeSpy = jest.spyOn(SeedSignerTron.prototype, 'dispose')
 
-      expect(() => new WalletManagerTronGasfree(SEED_PHRASE, { ...CONFIG, provider: [] }))
-        .toThrow("The 'provider' option cannot be set to an empty list.")
+      TronWebMock.mockImplementationOnce(() => { throw new Error('Invalid provider.') })
+
+      expect(() => new WalletManagerTronGasfree(SEED_PHRASE, CONFIG))
+        .toThrow('Invalid provider.')
       expect(disposeSpy).toHaveBeenCalledTimes(1)
 
       disposeSpy.mockRestore()
@@ -157,8 +165,10 @@ describe('WalletManagerTronGasfree', () => {
     test('should not dispose a default signer supplied by the caller if the provider is rejected', () => {
       const signer = new SeedSignerTron(SEED_PHRASE)
 
-      expect(() => new WalletManagerTronGasfree(signer, { ...CONFIG, provider: [] }))
-        .toThrow("The 'provider' option cannot be set to an empty list.")
+      TronWebMock.mockImplementationOnce(() => { throw new Error('Invalid provider.') })
+
+      expect(() => new WalletManagerTronGasfree(signer, CONFIG))
+        .toThrow('Invalid provider.')
       expect(signer.disposed).toBe(false)
 
       signer.dispose()

@@ -13,6 +13,7 @@ export default class WalletManagerTronGasfree extends WalletManager<ISignerTron>
      * @param {ISignerTron} signer - The default root signer.
      * @param {TronGasfreeWalletConfig} config - The configuration object.
      * @throws {InvalidSignerError} If the default signer does not support account derivation.
+     * @throws {ValueError} If the `provider` option is set to an empty list.
      */
     constructor(signer: ISignerTron, config: TronGasfreeWalletConfig);
     /**
@@ -25,6 +26,7 @@ export default class WalletManagerTronGasfree extends WalletManager<ISignerTron>
      * @param {string | Uint8Array} seed - A [BIP-39](https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki) mnemonic seed phrase, or a raw BIP-32 master seed (16-64 bytes).
      * @param {TronGasfreeWalletConfig} config - The configuration object.
      * @throws {ValueError} If the seed is not a valid seed or BIP-39 seed phrase.
+     * @throws {ValueError} If the `provider` option is set to an empty list.
      */
     constructor(seed: string | Uint8Array, config: TronGasfreeWalletConfig);
     /**
