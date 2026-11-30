@@ -125,7 +125,7 @@ export default class WalletAccountReadOnlyTronGasfree extends WalletAccountReadO
      */
     protected _getOwnerAddress(): Promise<string>;
     /** @private */
-    private _deriveGasFreeAddress;
+    private static _deriveGasFreeAddress;
     /** @private */
     private _getTronReadOnlyAccount;
     /** @private */

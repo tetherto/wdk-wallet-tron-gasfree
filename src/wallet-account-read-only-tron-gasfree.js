@@ -127,7 +127,7 @@ export default class WalletAccountReadOnlyTronGasfree extends WalletAccountReadO
     if (contracts && TronWeb.address.toHex(contracts.controller) === TronWeb.address.toHex(this._config.verifyingContract).toLowerCase()) {
       const ownerAddress = await this._getOwnerAddress()
 
-      return this._deriveGasFreeAddress(ownerAddress, contracts)
+      return WalletAccountReadOnlyTronGasfree._deriveGasFreeAddress(ownerAddress, contracts)
     }
 
     const { gasFreeAddress } = await this._getGasfreeAccount()
@@ -370,7 +370,7 @@ export default class WalletAccountReadOnlyTronGasfree extends WalletAccountReadO
   }
 
   /** @private */
-  _deriveGasFreeAddress (ownerAddress, { controller, beacon, creationCode }) {
+  static _deriveGasFreeAddress (ownerAddress, { controller, beacon, creationCode }) {
     const { keccak256, AbiCoder, concat, id } = utils.ethersUtils
     const toEvmAddress = (tronAddress) => '0x' + TronWeb.address.toHex(tronAddress).slice(TRON_ADDRESS_PREFIX.length)
 
