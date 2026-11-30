@@ -52,48 +52,6 @@ const { TronWeb: TronWebMock } = await import('tronweb')
 
 const UNSUPPORTED_DERIVATION_ERROR = new InvalidSignerError('The signer does not support account derivation.')
 
-class KeylessSignerTron {
-  constructor (signer) {
-    this._signer = signer
-  }
-
-  get isDerivable () {
-    return this._signer.isDerivable
-  }
-
-  get path () {
-    return this._signer.path
-  }
-
-  get keyPair () {
-    return null
-  }
-
-  get disposed () {
-    return this._signer.disposed
-  }
-
-  async derive (path) {
-    return new KeylessSignerTron(await this._signer.derive(path))
-  }
-
-  async getAddress () {
-    return await this._signer.getAddress()
-  }
-
-  async sign (message) {
-    return await this._signer.sign(message)
-  }
-
-  async signTransaction (unsignedTx) {
-    return await this._signer.signTransaction(unsignedTx)
-  }
-
-  dispose () {
-    this._signer.dispose()
-  }
-}
-
 describe('WalletManagerTronGasfree', () => {
   let wallet
 
@@ -230,22 +188,6 @@ describe('WalletManagerTronGasfree', () => {
       wallet.dispose()
 
       expect(signer.disposed).toBe(false)
-    })
-
-    test('should dispose the accounts and derived signers of a signer that does not expose its keys', async () => {
-      const rootSigner = new SeedSignerTron(SEED_PHRASE)
-      const deriveSpy = jest.spyOn(rootSigner, 'derive')
-      const keylessWallet = new WalletManagerTronGasfree(new KeylessSignerTron(rootSigner), CONFIG)
-      const account = await keylessWallet.getAccount(0)
-
-      keylessWallet.dispose()
-
-      const derivedSigner = await deriveSpy.mock.results[0].value
-      expect(derivedSigner.disposed).toBe(true)
-      expect(account.disposed).toBe(true)
-      expect(rootSigner.disposed).toBe(false)
-
-      rootSigner.dispose()
     })
 
     test('should throw on getAccount by index after dispose', async () => {

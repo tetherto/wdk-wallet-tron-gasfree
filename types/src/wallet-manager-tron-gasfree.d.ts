@@ -102,9 +102,9 @@ export default class WalletManagerTronGasfree extends WalletManager<ISignerTron>
         signerName?: string;
     }): Promise<WalletAccountTronGasfree>;
     /**
-     * Disposes all wallet accounts, clearing secret material from memory, including accounts whose signer does not expose
-     * its keys. The default signer is disposed too if the manager created it from a seed; signers you supplied, as the
-     * default or via {@link addSigner}, are never disposed. Calling it again has no effect.
+     * Disposes all wallet accounts, clearing secret material from memory. The default signer is disposed too if the
+     * manager created it from a seed; signers you supplied, as the default or via {@link addSigner}, are never disposed.
+     * Calling it again has no effect.
      */
     dispose(): void;
     /**
