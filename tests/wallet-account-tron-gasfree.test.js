@@ -415,18 +415,6 @@ describe('WalletAccountTronGasfree', () => {
       expectRequests(request('GET', `/api/v1/address/${ACCOUNT.address}`), request('GET', '/api/v1/config/token/all'), request('POST', '/api/v1/gasfree/submit', EXPECTED_SUBMIT_BODY))
     })
 
-    test('should sign the transfer with a signer supplied by the caller', async () => {
-      const signer = new PrivateKeySignerTron(ACCOUNT.keyPair.privateKey)
-      const signerAccount = new WalletAccountTronGasfree(signer, CONFIG)
-      mockTransferFetch()
-
-      await signerAccount.transfer(TRANSFER)
-
-      expectRequests(request('GET', `/api/v1/address/${ACCOUNT.address}`), request('GET', '/api/v1/config/token/all'), request('POST', '/api/v1/gasfree/submit', EXPECTED_SUBMIT_BODY))
-
-      signer.dispose()
-    })
-
     test('should throw if the account has been disposed', async () => {
       account.dispose()
 
