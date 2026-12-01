@@ -119,7 +119,6 @@ export default class WalletAccountTronGasfree extends WalletAccountReadOnlyTronG
      * @returns {Promise<TransferResult & TronActivationFee>} The transfer's result.
      * @throws {MaximumFeeExceededError} If the transfer's cost exceeds the maximum transfer fee option.
      * @throws {DisposalError} If the wallet account or its signer has been disposed.
-     * @throws {UnsupportedOperationError} If the account's signer does not expose its private key.
      */
     transfer({ token, recipient, amount }: TransferOptions, config?: {
         transferMaxFee?: number | bigint;
@@ -145,10 +144,6 @@ export default class WalletAccountTronGasfree extends WalletAccountReadOnlyTronG
     protected _getOwnerAddress(): Promise<string>;
     /** @private */
     private _guardDisposed;
-    /** @private */
-    private _getTypedDataSigningKey;
-    /** @private */
-    private _signTypedData;
 }
 export type IWalletAccount = import("@tetherto/wdk-wallet").IWalletAccount;
 export type ValueError = import("@tetherto/wdk-wallet").ValueError;

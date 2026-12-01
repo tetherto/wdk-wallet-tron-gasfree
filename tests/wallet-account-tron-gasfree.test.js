@@ -100,6 +100,10 @@ class KeylessSignerTron {
     return await this._signer.signTransaction(unsignedTx)
   }
 
+  async signTypedData (typedData) {
+    return await this._signer.signTypedData(typedData)
+  }
+
   dispose () {
     this._signer.dispose()
   }
@@ -457,14 +461,14 @@ describe('WalletAccountTronGasfree', () => {
       expectRequests(request('GET', `/api/v1/address/${ACCOUNT.address}`), request('GET', '/api/v1/config/token/all'))
     })
 
-    test('should throw if the signer does not expose its private key', async () => {
+    test('should sign the transfer with a signer that does not expose its private key', async () => {
       const signer = new PrivateKeySignerTron(ACCOUNT.keyPair.privateKey)
       const keylessAccount = new WalletAccountTronGasfree(new KeylessSignerTron(signer), CONFIG)
       mockTransferFetch()
 
-      await expect(keylessAccount.transfer(TRANSFER))
-        .rejects.toStrictEqual(new UnsupportedOperationError('transfer(options, config)'))
-      expect(fetchMock).not.toHaveBeenCalled()
+      await keylessAccount.transfer(TRANSFER)
+
+      expectRequests(request('GET', `/api/v1/address/${ACCOUNT.address}`), request('GET', '/api/v1/config/token/all'), request('POST', '/api/v1/gasfree/submit', EXPECTED_SUBMIT_BODY))
 
       signer.dispose()
     })

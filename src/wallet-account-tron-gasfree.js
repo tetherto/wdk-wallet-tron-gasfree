@@ -18,10 +18,6 @@ import { DisposalError, MaximumFeeExceededError, UnsupportedOperationError } fro
 
 import { PrivateKeySignerTron, SeedSignerTron } from '@tetherto/wdk-wallet-tron/signers'
 
-import { secp256k1 } from '@noble/curves/secp256k1'
-
-import { utils as TronWebUtils } from 'tronweb'
-
 import WalletAccountReadOnlyTronGasfree from './wallet-account-read-only-tron-gasfree.js'
 
 /** @typedef {import('@tetherto/wdk-wallet').IWalletAccount} IWalletAccount */
@@ -235,12 +231,13 @@ export default class WalletAccountTronGasfree extends WalletAccountReadOnlyTronG
    * @returns {Promise<TransferResult & TronActivationFee>} The transfer's result.
    * @throws {MaximumFeeExceededError} If the transfer's cost exceeds the maximum transfer fee option.
    * @throws {DisposalError} If the wallet account or its signer has been disposed.
-   * @throws {UnsupportedOperationError} If the account's signer does not expose its private key.
    */
   async transfer ({ token, recipient, amount }, config) {
     this._guardDisposed()
 
-    this._getTypedDataSigningKey()
+    if (this._signer.disposed) {
+      throw new DisposalError('The signer has been disposed.')
+    }
 
     const { transferMaxFee = this._config.transferMaxFee } = config ?? {}
 
@@ -275,7 +272,7 @@ export default class WalletAccountTronGasfree extends WalletAccountReadOnlyTronG
       nonce: gasFreeAccount.nonce
     }
 
-    const signature = this._signTypedData(Permit712MessageDomain, message)
+    const signature = await this._signer.signTypedData({ domain: Permit712MessageDomain, types: PERMIT_712_TYPES, message })
 
     const response = await this._sendRequestToGasfreeProvider('POST', '/api/v1/gasfree/submit', {
       ...message,
@@ -340,37 +337,5 @@ export default class WalletAccountTronGasfree extends WalletAccountReadOnlyTronG
     if (this.disposed) {
       throw new DisposalError('The wallet account has been disposed.')
     }
-  }
-
-  /** @private */
-  _getTypedDataSigningKey () {
-    if (this._signer.disposed) {
-      throw new DisposalError('The signer has been disposed.')
-    }
-
-    const privateKey = this._signer.keyPair?.privateKey
-
-    if (!privateKey) {
-      throw new UnsupportedOperationError('transfer(options, config)')
-    }
-
-    return privateKey
-  }
-
-  /** @private */
-  _signTypedData (domain, value) {
-    const privateKey = this._getTypedDataSigningKey()
-
-    const messageDigest = TronWebUtils._TypedDataEncoder
-      .hash(domain, PERMIT_712_TYPES, value)
-      .slice(2)
-
-    const signature = secp256k1.sign(messageDigest, privateKey, { lowS: true })
-
-    const r = signature.r.toString(16).padStart(64, '0')
-    const s = signature.s.toString(16).padStart(64, '0')
-    const v = (signature.recovery + 27).toString(16).padStart(2, '0')
-
-    return '0x' + r + s + v
   }
 }
