@@ -28,9 +28,6 @@
     "test:testnet": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --testPathPattern=testnet"
   },
   "dependencies": {
-    "@noble/curves": "1.9.7",
-    "@noble/hashes": "1.8.0",
-    "@noble/secp256k1": "2.3.0",
     "@tetherto/wdk-wallet": "1.0.0-beta.26",
     "@tetherto/wdk-wallet-tron": "1.0.0-beta.20",
     "bare-node-runtime": "^1.5.5",
