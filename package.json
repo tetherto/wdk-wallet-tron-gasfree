@@ -30,7 +30,7 @@
   "dependencies": {
     "@tetherto/wdk-wallet": "1.0.0-beta.26",
     "@tetherto/wdk-wallet-tron": "1.0.0-beta.20",
-    "bare-node-runtime": "^1.5.5",
+    "bare-wdk-runtime": "^3.0.2",
     "tronweb": "6.5.2"
   },
   "devDependencies": {
