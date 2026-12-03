@@ -28,9 +28,9 @@
     "test:testnet": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --runInBand --testPathPattern=testnet"
   },
   "dependencies": {
-    "@tetherto/wdk-wallet": "1.0.0-beta.26",
-    "@tetherto/wdk-wallet-tron": "1.0.0-beta.20",
-    "bare-node-runtime": "^1.5.5",
+    "@tetherto/wdk-wallet": "1.0.0-beta.28",
+    "@tetherto/wdk-wallet-tron": "1.0.0-beta.21",
+    "bare-wdk-runtime": "^3.0.2",
     "tronweb": "6.5.2"
   },
   "devDependencies": {
@@ -38,9 +38,6 @@
     "jest": "29.7.0",
     "standard": "17.1.2",
     "typescript": "5.8.3"
-  },
-  "overrides": {
-    "axios": "1.21.0"
   },
   "exports": {
     ".": {
